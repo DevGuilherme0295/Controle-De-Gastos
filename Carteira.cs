@@ -22,19 +22,66 @@ namespace ControleDeGastos
 
         public double Saldo()
         {
-            // Some as receitas, subtraia as despesas
-            return 0.0;
+            double saldo = 0.0;
+            foreach(Lancamento l in lancamentos)
+            {
+                if(l.Tipo == "receita")
+                {
+                    saldo = saldo + l.Valor;
+                }
+                else
+                {
+                    saldo = saldo - l.Valor;
+                }
+            }
+            return saldo;
         }
 
-        public double SaldoPorCategoria()
+        public double[] SaldoPorCategoria()
         {
-            // Somar as receitas e despesas por categoria 
-            return 0.0;
+            double[] saldoPCat = new double[6];
+            saldoPCat[0] = 0.0;
+            saldoPCat[1] = 0.0;
+            saldoPCat[2] = 0.0;
+            saldoPCat[3] = 0.0;
+            saldoPCat[4] = 0.0;
+            saldoPCat[5] = 0.0;
+            foreach(Lancamento l in lancamentos)
+            {
+                if(l.Categoria == "Salário")
+                {
+                    saldoPCat[0] += l.Valor;
+                }
+                else if(l.Categoria == "Alimentação")
+                {
+                    saldoPCat[1] += l.Valor;                    
+                }
+                else if(l.Categoria == "Transporte")
+                {
+                    saldoPCat[2] += l.Valor;
+                }
+                else if(l.Categoria == "Moradia")
+                {
+                    saldoPCat[3] += l.Valor;
+                }
+                else if(l.Categoria == "Lazer")
+                {
+                    saldoPCat[4] += l.Valor;
+                }
+                else
+                {
+                    saldoPCat[5] += l.Valor;
+                }
+            }
+            return saldoPCat;
         }
 
         public void EditarLancamento(int i)
         {
-            
+            foreach(Lancamento l in lancamentos)
+            {
+                
+            }
         }
 
     }
