@@ -1,10 +1,14 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text;
 using ControleDeGastos;
 
-Console.WriteLine($"=== SEJA BEM VINDO AO SEU 'CONTROLE DE GASTOS' ===");
-Console.WriteLine($"Pressione Enter para continuar...");
-Console.ReadLine();
+// Garante que acentos e as bordas do cabeçalho apareçam certos no terminal
+Console.OutputEncoding = Encoding.UTF8;
+
+Console.Clear();
+Cabecalho("Bem-vindo ao seu controle de gastos!");
+Pausa();
 
 Carteira carteira = new Carteira();
 
@@ -13,15 +17,20 @@ var categorias = new List<string> { "Salário", "Alimentação", "Transporte", "
 string entrada;
 do
 {
-    Console.Clear();
-    Console.WriteLine($"=== CONTROLE DE GASTOS ===");
-    Console.WriteLine($"1 - Novo lançamento | 2 - Listar | 3 - Saldo | 4 - Por categoria\n5 - Editar | 6 - Remover | 0 - Sair");
+    Cabecalho("Menu principal");
+    Console.WriteLine("  [1] Novo lançamento");
+    Console.WriteLine("  [2] Listar lançamentos");
+    Console.WriteLine("  [3] Saldo");
+    Console.WriteLine("  [4] Gastos por categoria");
+    Console.WriteLine("  [5] Editar lançamento");
+    Console.WriteLine("  [6] Remover lançamento");
+    Console.WriteLine("  [0] Sair");
+    Console.WriteLine();
+    Console.Write("  Escolha uma opção: ");
     entrada = Console.ReadLine();
 
     if (Menu.TryParse(entrada, out Menu numero))
     {
-        Console.WriteLine($"Escolha: {numero}");
-
         switch (numero)
         {
             case Menu.NovoLancamento:
@@ -36,21 +45,23 @@ do
                 // Pedindo a data do Lançamento
                 do
                 {
-                    Console.Clear();
-                    Console.Write($"Qual a data do Lançamento? (dd/MM/yyyy)");
-                    if (DateTime.TryParse(Console.ReadLine(), out DateTime data))
+                    Cabecalho("Novo lançamento");
+                    Console.Write("  Data (dd/MM/aaaa) ou Enter para hoje: ");
+                    string textoData = Console.ReadLine();
+
+                    if (string.IsNullOrWhiteSpace(textoData))
                     {
-                        Console.WriteLine(data.ToString("dd/MM/yyyy"));
+                        // Enter vazio: fica com a data de hoje (valor inicial da variável)
+                        sair = true;
+                    }
+                    else if (DateTime.TryParse(textoData, out DateTime data))
+                    {
                         dataEscolhida = data;
-                        Console.WriteLine($"Pressione Enter...");
-                        Console.ReadLine();
                         sair = true;
                     }
                     else
                     {
-                        Console.WriteLine($"Data inválida.");
-                        Console.WriteLine($"Pressione Enter...");
-                        Console.ReadLine();
+                        Erro("Data inválida. Use o formato dd/MM/aaaa, ex.: 14/12/2026.");
                     }
                 } while (sair == false);
 
@@ -59,14 +70,12 @@ do
                 sair = false;
                 do
                 {
-                    Console.Clear();
-                    Console.Write($"Descrição do valor: ");
+                    Cabecalho("Novo lançamento");
+                    Console.Write("  Descrição: ");
                     string descricao = Console.ReadLine();
                     if (descricao == "")
                     {
-                        Console.WriteLine($"Digite uma descrição.");
-                        Console.WriteLine($"Pressione Enter...");
-                        Console.ReadLine();
+                        Erro("A descrição não pode ficar vazia.");
                     }
                     else
                     {
@@ -80,9 +89,12 @@ do
                 sair = false;
                 do
                 {
-                    Console.Clear();
-                    Console.WriteLine($"Qual o tipo? ");
-                    Console.Write($"1 - Receita | 2 -Despesa   ");
+                    Cabecalho("Novo lançamento");
+                    Console.WriteLine("  Tipo do lançamento:");
+                    Console.WriteLine("  [1] Receita");
+                    Console.WriteLine("  [2] Despesa");
+                    Console.WriteLine();
+                    Console.Write("  Escolha: ");
                     if (int.TryParse(Console.ReadLine(), out int tipo))
                     {
                         if (tipo == 1)
@@ -97,16 +109,12 @@ do
                         }
                         else
                         {
-                            Console.WriteLine($"Você digitou um valor inválido.");
-                            Console.WriteLine($"Pressione Enter...");
-                            Console.ReadLine();
+                            Erro("Escolha 1 ou 2.");
                         }
                     }
                     else
                     {
-                        Console.WriteLine($"Opção inválida");
-                        Console.WriteLine($"Pressione Enter...");
-                        Console.ReadLine();
+                        Erro("Digite apenas o número da opção.");
                     }
                 } while (sair == false);
 
@@ -115,14 +123,16 @@ do
                 sair = false;
                 do
                 {
-                    Console.Clear();
-                    Console.WriteLine($"Escolha uma das categorias: ");
-                    int pos = 1;
+                    Cabecalho("Novo lançamento");
+                    Console.WriteLine("  Categoria:");
+                    int posCat = 1;
                     foreach (string c in categorias)
                     {
-                        Console.Write($"{pos}. {categorias[pos - 1]} | ");
-                        pos++;
+                        Console.WriteLine($"  [{posCat}] {categorias[posCat - 1]}");
+                        posCat++;
                     }
+                    Console.WriteLine();
+                    Console.Write("  Escolha: ");
                     if (int.TryParse(Console.ReadLine(), out int n))
                     {
                         if (n >= 1 && n <= categorias.Count())
@@ -132,16 +142,12 @@ do
                         }
                         else
                         {
-                            Console.WriteLine($"Valor inválido.");
-                            Console.WriteLine($"Pressione Enter...");
-                            Console.ReadLine();
+                            Erro($"Escolha um número entre 1 e {categorias.Count()}.");
                         }
                     }
                     else
                     {
-                        Console.WriteLine($"Opção inválida.");
-                        Console.WriteLine($"Pressione Enter...");
-                        Console.ReadLine();
+                        Erro("Digite apenas o número da categoria.");
                     }
                 } while (sair == false);
 
@@ -150,16 +156,14 @@ do
                 sair = false;
                 do
                 {
-                    Console.Clear();
-                    Console.WriteLine($"Qual o valor do lançamento? ");
+                    Cabecalho("Novo lançamento");
+                    Console.Write("  Valor: R$ ");
 
                     if (double.TryParse(Console.ReadLine(), out double valor))
                     {
                         if (valor <= 0.0)
                         {
-                            Console.WriteLine($"Não é aceito valores negativos ou nulos");
-                            Console.WriteLine($"Pressione Enter...");
-                            Console.ReadLine();
+                            Erro("O valor precisa ser maior que zero.");
                         }
                         else
                         {
@@ -169,25 +173,64 @@ do
                     }
                     else
                     {
-                        Console.WriteLine($"Digite um valor positivo com duas casas decimais.");
-                        Console.WriteLine($"Pressione Enter...");
-                        Console.ReadLine();
+                        Erro("Digite um número, ex.: 45,90.");
                     }
                 } while (sair == false);
 
                 Lancamento lancamento = new Lancamento(dataEscolhida, descricaoEscolhida, tipoEscolhido, categEscolhida, valorEscolhido);
+
+                carteira.NovoLancamento(lancamento);
+                Sucesso("Lançamento cadastrado!");
                 break;
 
             case Menu.Listar:
-
+                Cabecalho("Lançamentos");
+                int pos = 1;
+                if (carteira.ListaDeLancamentos().Count() == 0)
+                {
+                    Console.WriteLine("  Nenhum lançamento cadastrado.");
+                }
+                else
+                {
+                    // {texto,-20} alinha à esquerda ocupando 20 espaços; {numero,10} alinha à direita
+                    Console.WriteLine($"  {"#",-3} {"Data",-10} | {"Descrição",-20} | {"Tipo",-7} | {"Categoria",-12} | {"Valor",13}");
+                    Console.WriteLine("  " + new string('─', 79));
+                    foreach (Lancamento l in carteira.ListaDeLancamentos())
+                    {
+                        Console.WriteLine($"  {pos + ".",-3} {l.Data:dd/MM/yyyy} | {l.Descricao,-20} | {l.Tipo,-7} | {l.Categoria,-12} | R$ {l.Valor,10:F2}");
+                        pos++;
+                    }
+                }
+                Pausa();
                 break;
 
             case Menu.Saldo:
-
+                Cabecalho("Saldo");
+                double saldo = carteira.Saldo();
+                Console.Write("  Saldo atual: ");
+                Console.ForegroundColor = saldo >= 0 ? ConsoleColor.Green : ConsoleColor.Red;
+                Console.WriteLine($"R$ {saldo:F2}");
+                Console.ResetColor();
+                Pausa();
                 break;
 
-            case Menu.PorCategoria:
-
+            case Menu.SaldoPorCategoria:
+                Cabecalho("Gastos por categoria");
+                double[] totalPorCategoria = carteira.SaldoPorCategoria();
+                bool mostrouAlguma = false;
+                for (int i = 0; i < categorias.Count(); i++)
+                {
+                    if (totalPorCategoria[i] > 0.0)
+                    {
+                        Console.WriteLine($"  {categorias[i],-12} R$ {totalPorCategoria[i],10:F2}");
+                        mostrouAlguma = true;
+                    }
+                }
+                if (mostrouAlguma == false)
+                {
+                    Console.WriteLine("  Nenhum valor registrado ainda.");
+                }
+                Pausa();
                 break;
 
             case Menu.Editar:
@@ -199,20 +242,64 @@ do
                 break;
 
             case Menu.Sair:
-
+                Console.WriteLine();
+                Console.WriteLine("  Até logo!");
                 break;
 
             default:
-                Console.WriteLine($"Opção inválida! Digite um dos valores listados.");
-                Console.WriteLine($"Pressione Enter...");
-                Console.ReadLine();
+                Erro("Opção inválida! Digite um dos números do menu.");
                 break;
         }
     }
     else
     {
-        Console.WriteLine($"Entrada inválida!");
-        Console.WriteLine($"Pressione Enter...");
-        Console.ReadLine();
+        Erro("Entrada inválida! Digite um dos números do menu.");
     }
 } while (entrada != "0");
+
+
+// ===== Funções auxiliares de tela =====
+// Ficam no fim do arquivo e podem ser chamadas de qualquer lugar acima.
+
+// Limpa a tela e desenha o cabeçalho com o título da tela atual
+void Cabecalho(string titulo)
+{
+    Console.Clear();
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("╔════════════════════════════════════════╗");
+    Console.WriteLine("║           CONTROLE DE GASTOS           ║");
+    Console.WriteLine("╚════════════════════════════════════════╝");
+    Console.ResetColor();
+    Console.WriteLine($"  » {titulo}");
+    Console.WriteLine();
+}
+
+// Espera o Enter antes de continuar
+void Pausa()
+{
+    Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.DarkGray;
+    Console.Write("  Pressione Enter para continuar...");
+    Console.ResetColor();
+    Console.ReadLine();
+}
+
+// Mostra uma mensagem de erro em vermelho e espera o Enter
+void Erro(string mensagem)
+{
+    Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine($"  ✖ {mensagem}");
+    Console.ResetColor();
+    Pausa();
+}
+
+// Mostra uma mensagem de sucesso em verde e espera o Enter
+void Sucesso(string mensagem)
+{
+    Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.WriteLine($"  ✔ {mensagem}");
+    Console.ResetColor();
+    Pausa();
+}

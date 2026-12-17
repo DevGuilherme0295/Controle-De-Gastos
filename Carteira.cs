@@ -15,7 +15,7 @@ namespace ControleDeGastos
             lancamentos.Add(l);
         }
 
-        public List<Lancamento> ListarLancamentos()
+        public List<Lancamento> ListaDeLancamentos()
         {
             return lancamentos;
         }

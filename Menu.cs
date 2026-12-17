@@ -6,7 +6,7 @@ namespace ControleDeGastos
         NovoLancamento = 1,
         Listar = 2,
         Saldo = 3,
-        PorCategoria = 4,
+        SaldoPorCategoria = 4,
         Editar = 5,
         Remover = 6,
     }
