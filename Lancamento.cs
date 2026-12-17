@@ -14,13 +14,13 @@ namespace ControleDeGastos
         public string Tipo { get; set; }      // "receita" ou "despesa"
         
         
-        public Lancamento(string descricao, double valor, DateTime data, string categoria, string tipo)
+        public Lancamento(DateTime data, string descricao, string tipo, string categoria, double valor)
         {
             Descricao = descricao;
             Valor = valor;
             Data = data;
-            Categoria = categoria;
             Tipo = tipo;
+            Categoria = categoria;
         }
     }
 }
