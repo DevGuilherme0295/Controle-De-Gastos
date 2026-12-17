@@ -48,6 +48,11 @@ namespace ControleDeGastos
             saldoPCat[5] = 0.0;
             foreach(Lancamento l in lancamentos)
             {
+                // Ignora receitas, pois nao sao gastos
+                if (l.Tipo == "receita")
+                {
+                    continue;
+                }
                 if(l.Categoria == "Salário")
                 {
                     saldoPCat[0] += l.Valor;
