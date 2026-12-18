@@ -81,12 +81,16 @@ namespace ControleDeGastos
             return saldoPCat;
         }
 
-        public void EditarLancamento(int i)
+        public Lancamento EditarLancamento(int pos)
         {
-            foreach(Lancamento l in lancamentos)
+            bool sair = false;
+            do
             {
-                
-            }
+                for(int i = 0; i < ListaDeLancamentos().Count(); i++)
+                {
+                    
+                }
+            } while(sair == false);
         }
 
     }
