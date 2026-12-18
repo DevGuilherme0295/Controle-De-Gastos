@@ -235,6 +235,177 @@ do
 
             case Menu.Editar:
 
+                // Sem lançamentos: avisa e volta para o menu
+                if (carteira.ListaDeLancamentos().Count() == 0)
+                {
+                    Cabecalho("Editar lançamento");
+                    Console.WriteLine("  Nenhum lançamento cadastrado.");
+                    Pausa();
+                    break;
+                }
+
+                // Escolhendo o lançamento: repete até digitar um número válido
+                int escolhido = 0;
+                sair = false;
+                do
+                {
+                    Cabecalho("Editar lançamento");
+                    pos = 1;
+                    Console.WriteLine($"  {"#",-3} {"Data",-10} | {"Descrição",-20} | {"Tipo",-7} | {"Categoria",-12} | {"Valor",13}");
+                    Console.WriteLine("  " + new string('─', 79));
+                    foreach (Lancamento l in carteira.ListaDeLancamentos())
+                    {
+                        Console.WriteLine($"  {pos + ".",-3} {l.Data:dd/MM/yyyy} | {l.Descricao,-20} | {l.Tipo,-7} | {l.Categoria,-12} | R$ {l.Valor,10:F2}");
+                        pos++;
+                    }
+                    Console.WriteLine();
+                    Console.Write($"  Qual lançamento deseja editar? (1 a {carteira.ListaDeLancamentos().Count()}): ");
+
+                    if (int.TryParse(Console.ReadLine(), out escolhido) && escolhido >= 1 && escolhido <= carteira.ListaDeLancamentos().Count())
+                    {
+                        sair = true;
+                    }
+                    else
+                    {
+                        Erro($"Digite um número entre 1 e {carteira.ListaDeLancamentos().Count()}.");
+                    }
+                } while (sair == false);
+
+                // Começa com os valores ATUAIS do lançamento escolhido.
+                // Se a pessoa apertar só Enter num campo, a variável não muda e o valor antigo é mantido.
+                Lancamento atual = carteira.ListaDeLancamentos()[escolhido - 1];
+                dataEscolhida = atual.Data;
+                descricaoEscolhida = atual.Descricao;
+                tipoEscolhido = atual.Tipo;
+                categEscolhida = atual.Categoria;
+                valorEscolhido = atual.Valor;
+
+
+                // Editando a data
+                sair = false;
+                do
+                {
+                    Cabecalho("Editar lançamento");
+                    Console.Write($"  Data [{dataEscolhida:dd/MM/yyyy}] (Enter mantém): ");
+                    string textoData = Console.ReadLine();
+
+                    if (string.IsNullOrWhiteSpace(textoData))
+                    {
+                        sair = true;
+                    }
+                    else if (DateTime.TryParse(textoData, out DateTime data))
+                    {
+                        dataEscolhida = data;
+                        sair = true;
+                    }
+                    else
+                    {
+                        Erro("Data inválida. Use o formato dd/MM/aaaa, ex.: 14/12/2026.");
+                    }
+                } while (sair == false);
+
+
+                // Editando a descrição (não precisa de laço: Enter mantém, qualquer texto troca)
+                Cabecalho("Editar lançamento");
+                Console.Write($"  Descrição [{descricaoEscolhida}] (Enter mantém): ");
+                string novaDescricao = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(novaDescricao) == false)
+                {
+                    descricaoEscolhida = novaDescricao;
+                }
+
+
+                // Editando o tipo
+                sair = false;
+                do
+                {
+                    Cabecalho("Editar lançamento");
+                    Console.WriteLine($"  Tipo atual: {tipoEscolhido}");
+                    Console.WriteLine("  [1] Receita");
+                    Console.WriteLine("  [2] Despesa");
+                    Console.WriteLine();
+                    Console.Write("  Escolha (Enter mantém): ");
+                    string textoTipo = Console.ReadLine();
+
+                    if (string.IsNullOrWhiteSpace(textoTipo))
+                    {
+                        sair = true;
+                    }
+                    else if (textoTipo == "1")
+                    {
+                        tipoEscolhido = "receita";
+                        sair = true;
+                    }
+                    else if (textoTipo == "2")
+                    {
+                        tipoEscolhido = "despesa";
+                        sair = true;
+                    }
+                    else
+                    {
+                        Erro("Escolha 1, 2 ou apenas Enter.");
+                    }
+                } while (sair == false);
+
+
+                // Editando a categoria
+                sair = false;
+                do
+                {
+                    Cabecalho("Editar lançamento");
+                    Console.WriteLine($"  Categoria atual: {categEscolhida}");
+                    int posCat = 1;
+                    foreach (string c in categorias)
+                    {
+                        Console.WriteLine($"  [{posCat}] {categorias[posCat - 1]}");
+                        posCat++;
+                    }
+                    Console.WriteLine();
+                    Console.Write("  Escolha (Enter mantém): ");
+                    string textoCategoria = Console.ReadLine();
+
+                    if (string.IsNullOrWhiteSpace(textoCategoria))
+                    {
+                        sair = true;
+                    }
+                    else if (int.TryParse(textoCategoria, out int novaCategoria) && novaCategoria >= 1 && novaCategoria <= categorias.Count())
+                    {
+                        categEscolhida = categorias[novaCategoria - 1];
+                        sair = true;
+                    }
+                    else
+                    {
+                        Erro($"Escolha um número entre 1 e {categorias.Count()}, ou apenas Enter.");
+                    }
+                } while (sair == false);
+
+
+                // Editando o valor
+                sair = false;
+                do
+                {
+                    Cabecalho("Editar lançamento");
+                    Console.Write($"  Valor [R$ {valorEscolhido:F2}] (Enter mantém): R$ ");
+                    string textoValor = Console.ReadLine();
+
+                    if (string.IsNullOrWhiteSpace(textoValor))
+                    {
+                        sair = true;
+                    }
+                    else if (double.TryParse(textoValor, out double novoValor) && novoValor > 0.0)
+                    {
+                        valorEscolhido = novoValor;
+                        sair = true;
+                    }
+                    else
+                    {
+                        Erro("Digite um número maior que zero, ex.: 45,90, ou apenas Enter.");
+                    }
+                } while (sair == false);
+
+                carteira.EditarLancamento(escolhido, dataEscolhida, descricaoEscolhida, tipoEscolhido, categEscolhida, valorEscolhido);
+                Sucesso("Edição feita com sucesso!");
+
                 break;
 
             case Menu.Remover:

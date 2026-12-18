@@ -91,18 +91,16 @@ namespace ControleDeGastos
             lancamentos.RemoveAt(indice);
             return true;
         }
-
-        // public Lancamento EditarLancamento(int pos)
-        // {
-        //     bool sair = false;
-        //     do
-        //     {
-        //         for(int i = 0; i < ListaDeLancamentos().Count(); i++)
-        //         {
-                    
-        //         }
-        //     } while(sair == false);
-        // }
+        public void EditarLancamento(int pos, DateTime data, string descricao, string tipo, string categoria, double valor)
+        {
+            Lancamento editado = lancamentos[pos - 1];
+            editado.Data = data;
+            editado.Descricao = descricao;
+            editado.Tipo = tipo;
+            editado.Categoria = categoria;
+            editado.Valor = valor;
+        }
+       
 
     }
 }
