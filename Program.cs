@@ -238,9 +238,68 @@ do
                 break;
 
             case Menu.Remover:
+                Cabecalho("Remover lançamento");
+                if (carteira.ListaDeLancamentos().Count == 0)
+                {
+                    Console.WriteLine("  Nenhum lançamento cadastrado para remover.");
+                    Pausa();
+                    break;
+                }
 
+                Console.WriteLine($"  {"#",-3} {"Data",-10} | {"Descrição",-20} | {"Tipo",-7} | {"Categoria",-12} | {"Valor",13}");
+                Console.WriteLine("  " + new string('─', 79));
+                for (int i = 0; i < carteira.ListaDeLancamentos().Count; i++)
+                {
+                    Lancamento item = carteira.ListaDeLancamentos()[i];
+                    Console.WriteLine($"  {(i + 1) + ".",-3} {item.Data:dd/MM/yyyy} | {item.Descricao,-20} | {item.Tipo,-7} | {item.Categoria,-12} | R$ {item.Valor,10:F2}");
+                }
+
+                Console.WriteLine();
+                Console.WriteLine("  [0] Cancelar e voltar ao menu");
+                Console.WriteLine();
+                Console.Write("  Número do lançamento a remover: ");
+
+                if (!int.TryParse(Console.ReadLine(), out int escolhaNum))
+                {
+                    Erro("Digite apenas o número do lançamento.");
+                    break;
+                }
+
+                if (escolhaNum == 0)
+                {
+                    break;
+                }
+
+                if (escolhaNum < 1 || escolhaNum > carteira.ListaDeLancamentos().Count)
+                {
+                    Erro($"Escolha um número entre 1 e {carteira.ListaDeLancamentos().Count}.");
+                    break;
+                }
+
+                Lancamento alvo = carteira.ListaDeLancamentos()[escolhaNum - 1];
+                Console.WriteLine();
+                Console.WriteLine($"  Selecionado: {alvo.Data:dd/MM/yyyy} - {alvo.Descricao} (R$ {alvo.Valor:F2})");
+                Console.Write("  Confirmar remoção? (s/n): ");
+                string confirmacao = (Console.ReadLine() ?? "").Trim().ToLower();
+
+                if (confirmacao == "s" || confirmacao == "sim")
+                {
+                    if (carteira.RemoverLancamento(escolhaNum - 1))
+                    {
+                        Sucesso("Lançamento removido com sucesso!");
+                    }
+                    else
+                    {
+                        Erro("Não foi possível remover o lançamento.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("  Remoção cancelada.");
+                    Pausa();
+                }
                 break;
-
+                
             case Menu.Sair:
                 Console.WriteLine();
                 Console.WriteLine("  Até logo!");
