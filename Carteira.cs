@@ -81,6 +81,16 @@ namespace ControleDeGastos
             return saldoPCat;
         }
 
+        public bool RemoverLancamento(int indice)
+        {
+            if (indice < 0 || indice >= lancamentos.Count)
+            {
+                return false;
+            }
+
+            lancamentos.RemoveAt(indice);
+            return true;
+        }
         public void EditarLancamento(int pos, DateTime data, string descricao, string tipo, string categoria, double valor)
         {
             Lancamento editado = lancamentos[pos - 1];
@@ -90,6 +100,7 @@ namespace ControleDeGastos
             editado.Categoria = categoria;
             editado.Valor = valor;
         }
+       
 
     }
 }
